@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeatherNow</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+    }
+    .card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 40px;
+      width: 380px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    h1 { font-size: 1.4rem; letter-spacing: 4px; text-transform: uppercase; opacity: 0.7; margin-bottom: 24px; }
+    .search { display: flex; gap: 10px; margin-bottom: 32px; }
+    input {
+      flex: 1; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem;
+      outline: none;
+    }
+    input::placeholder { color: rgba(255,255,255,0.4); }
+    button {
+      padding: 12px 20px; border-radius: 12px; border: none;
+      background: #00c6ff; color: #000; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    button:hover { background: #0072ff; color: #fff; }
+    .weather { text-align: center; }
+    .city { font-size: 1.8rem; font-weight: 700; }
+    .temp { font-size: 5rem; font-weight: 300; margin: 10px 0; }
+    .desc { font-size: 1.1rem; opacity: 0.8; text-transform: capitalize; }
+    .icon { font-size: 4rem; margin: 10px 0; }
+    .details { display: flex; justify-content: space-around; margin-top: 28px; }
+    .detail { text-align: center; }
+    .detail .label { font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; }
+    .detail .val { font-size: 1.2rem; font-weight: 600; margin-top: 4px; }
+    .error { color: #ff6b6b; text-align: center; font-size: 0.9rem; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>⛅ WeatherNow</h1>
+    <div class="search">
+      <input id="cityInput" type="text" placeholder="Enter city name..." />
+      <button onclick="getWeather()">Go</button>
+    </div>
+    <div id="weatherData" class="weather hidden">
+      <div id="icon" class="icon"></div>
+      <div id="city" class="city"></div>
+      <div id="temp" class="temp"></div>
+      <div id="desc" class="desc"></div>
+      <div class="details">
+        <div class="detail"><div class="label">Humidity</div><div id="humidity" class="val"></div></div>
+        <div class="detail"><div class="label">Wind</div><div id="wind" class="val"></div></div>
+        <div class="detail"><div class="label">Feels Like</div><div id="feels" class="val"></div></div>
+      </div>
+    </div>
+    <div id="error" class="error hidden"></div>
+  </div>
+
+  <script>
+    const API_KEY = 'YOUR_OPENWEATHER_API_KEY'; // Replace with your key
+
+    const weatherIcons = {
+      Clear: '☀️', Clouds: '☁️', Rain: '🌧️',
+      Drizzle: '🌦️', Thunderstorm: '⛈️', Snow: '❄️',
+      Mist: '🌫️', Haze: '🌫️', Fog: '🌫️'
+    };
+
+    async function getWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) return;
+      const errorEl = document.getElementById('error');
+      const dataEl = document.getElementById('weatherData');
+      errorEl.classList.add('hidden');
+      dataEl.classList.add('hidden');
+
+      try {
+        const res = await fetch(
+          `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+        );
+        if (!res.ok) throw new Error('City not found');
+        const data = await res.json();
+        const main = data.weather[0].main;
+
+        document.getElementById('city').textContent = `${data.name}, ${data.sys.country}`;
+        document.getElementById('temp').textContent = `${Math.round(data.main.temp)}°C`;
+        document.getElementById('desc').textContent = data.weather[0].description;
+        document.getElementById('icon').textContent = weatherIcons[main] || '🌡️';
+        document.getElementById('humidity').textContent = `${data.main.humidity}%`;
+        document.getElementById('wind').textContent = `${data.wind.speed} m/s`;
+        document.getElementById('feels').textContent = `${Math.round(data.main.feels_like)}°C`;
+        dataEl.classList.remove('hidden');
+      } catch (e) {
+        errorEl.textContent = e.message;
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('cityInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') getWeather();
+    });
+  </script>
+</body>
+</html>
